@@ -230,27 +230,75 @@ td.num{font-variant-numeric:tabular-nums;color:var(--ink-soft);width:36px}
 .res.ok{background:var(--ok)} .res.no{background:var(--no)}
 .final-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
 
-@media (max-width:760px){
-  .intro{grid-template-columns:1fr;gap:18px;padding:20px 18px 24px}
-  .bubble{display:none}
-  .letters{grid-template-columns:repeat(4,1fr);gap:10px}
-  .env .stamp-mini,.env .lab{display:none}
-  .final-top{grid-template-columns:1fr;justify-items:center;text-align:center}
-  .final p{margin-inline:auto}
-  .scene-desk{aspect-ratio:16/8}
-}
-@media (max-width:520px){
-  .letters{grid-template-columns:repeat(2,1fr);gap:14px}
-  .choices{grid-template-columns:1fr}
-  .choice{flex-direction:row;justify-content:center;padding:13px}
-  .choice svg{width:26px;height:26px}
-  .choice span.k{display:none}
-  .brand span{display:none}
-  .stage{min-height:300px}
-  .feedback{gap:12px;padding:14px}
-  .avatar{width:44px;height:44px;background-size:225px auto;background-position:-54px -26px}
-  .navrow{justify-content:center}
-}
+
+/* ===== Fixed stage: 1000 x 640, scaled to fit ===== */
+html,body{height:100%;overflow:hidden;margin:0}
+#app{position:absolute;left:50%;top:50%;width:1000px;height:640px;max-width:none;margin:0;padding:0;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
+.frame{height:100%;display:flex;flex-direction:column;border-radius:18px}
+.bar{flex:none;flex-wrap:nowrap;padding:10px 16px}
+.screen.on{display:flex;flex-direction:column;flex:1;min-height:0}
+/* welcome: picture left, text right */
+#sWelcome.on{flex-direction:row}
+.scene-welcome{aspect-ratio:auto;width:50%;flex:none;height:100%;background-position:36% center}
+.scene-welcome .bubble{left:44%;top:5%;max-width:52%;font-size:16px}
+.scene-welcome .stack{left:58%;top:78%;width:26%}
+.intro{display:flex;flex-direction:column;gap:0;padding:22px 26px;overflow:hidden}
+.intro h1{font-size:30px;margin-bottom:8px}
+.intro p{font-size:14.5px;margin-bottom:8px}
+.chips{margin:2px 0 12px}
+.steps{padding:12px 14px;gap:7px;margin-bottom:16px}
+.steps li{font-size:13.5px;grid-template-columns:26px 1fr;gap:10px}
+.steps .n{width:26px;height:26px;font-size:13px}
+.intro .cta{align-self:flex-start}
+/* desk */
+.scene-desk{aspect-ratio:auto;height:220px;flex:none;background-position:center 40%}
+.tray{flex:1;padding:16px 30px 24px;display:flex;align-items:center}
+.letters{width:100%;max-width:720px;margin:0 auto;grid-template-columns:repeat(4,1fr);gap:16px 22px;padding-bottom:6px}
+.desk-bottom{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 22px 14px}
+.desk-head{padding:0}
+.desk-head h2{font-size:20px}
+.desk-foot{padding:0;flex-wrap:nowrap}
+.desk-foot .cta{font-size:15px;padding:11px 22px}
+.desk-foot .ghost{padding:9px 16px;font-size:14px}
+/* letter: handwriting left, decision right */
+.letter-screen{flex:1;display:flex;flex-direction:column;padding:16px 26px 14px;min-height:0}
+.stage{flex:1;min-height:0}
+.paper{width:100%;max-width:920px;min-height:340px;padding:26px 30px 28px 44px;display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:auto 1fr;column-gap:30px;align-content:start}
+.paper-head{grid-column:1;grid-row:1;margin-bottom:4px}
+.hand{grid-column:1;grid-row:2;font-size:22px;line-height:1.55;margin:0;align-self:start}
+.qrow{grid-column:2;grid-row:1;margin:0 0 10px}
+.qrow .question{font-size:16px}
+.choices,.feedback{grid-column:2;grid-row:2;align-self:start}
+.choices{grid-template-columns:1fr;gap:12px}
+.choice{flex-direction:row;justify-content:flex-start;gap:14px;padding:14px 18px;font-size:19px}
+.choice svg{width:30px;height:30px}
+.choice span.k{margin-left:auto}
+.feedback{margin-top:0;padding:16px;gap:12px;grid-template-columns:auto 1fr}
+.avatar{width:52px;height:52px;background-size:266px auto;background-position:-64px -31px}
+.fb-title{font-size:19px}
+.fb-line{font-size:14px;margin:3px 0}
+.fb-why{font-size:14.5px;margin-top:8px}
+.rubber{font-size:18px;padding:3px 12px;border-width:3px}
+.navrow{max-width:920px;width:100%;margin:12px auto 0;flex-wrap:nowrap}
+.navrow .cta{font-size:15px;padding:10px 20px}
+.navrow .ghost{font-size:14px;padding:9px 16px}
+/* final */
+.final{flex:1;padding:18px 30px 18px;display:flex;flex-direction:column;min-height:0}
+.final-top{grid-template-columns:auto 1fr auto;gap:22px;margin-bottom:14px}
+.ring{width:118px;height:118px}
+.ring .val b{font-size:30px}
+.final h2{font-size:24px;margin-bottom:2px}
+.final .msg{font-size:19px;margin-bottom:2px}
+.final p{font-size:14px}
+.final-actions{margin-top:0;flex-direction:column;gap:10px}
+.final-actions .cta{font-size:15px;padding:11px 20px}
+.final-actions .ghost{font-size:14px;padding:9px 16px}
+table{font-size:13.5px;min-width:0}
+th,td{padding:6px 14px}
+th{padding:8px 14px}
+td .chip{padding:3px 10px 3px 6px;font-size:12.5px}
+td .chip svg{width:15px;height:15px}
+.res{width:22px;height:22px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important}
 }
@@ -284,14 +332,14 @@ td.num{font-variant-numeric:tabular-nums;color:var(--ink-soft);width:36px}
             <span class="chip t-auto" data-icon="auto">Automation</span>
             <span class="chip t-both" data-icon="both">Both</span>
           </div>
+          <ol class="steps">
+            <li><span class="n">1</span><span>Pick a letter from Nadia's desk to open it.</span></li>
+            <li><span class="n">2</span><span>Read the tool and the task it performs.</span></li>
+            <li><span class="n">3</span><span>Choose AI, Automation or Both, then read the feedback.</span></li>
+            <li><span class="n">4</span><span>Sort all eight letters to see your score.</span></li>
+          </ol>
           <button class="cta" id="startBtn">Start sorting <span data-icon="arrow"></span></button>
         </div>
-        <ol class="steps">
-          <li><span class="n">1</span><span>Pick a letter from Nadia's desk to open it.</span></li>
-          <li><span class="n">2</span><span>Read the tool and the task it performs.</span></li>
-          <li><span class="n">3</span><span>Choose AI, Automation or Both, then read the feedback.</span></li>
-          <li><span class="n">4</span><span>Sort all eight letters to see your score.</span></li>
-        </ol>
       </div>
     </section>
 
@@ -301,6 +349,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--ink-soft);width:36px}
       <div class="tray">
         <div class="letters" id="letters"></div>
       </div>
+      <div class="desk-bottom">
       <div class="desk-head">
         <div>
           <h2 id="dTitle">Nadia's desk</h2>
@@ -310,6 +359,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--ink-soft);width:36px}
       <div class="desk-foot">
         <button class="ghost" id="deskBack"><span data-icon="back"></span> Introduction</button>
         <button class="cta" id="deskGo">Open next letter <span data-icon="arrow"></span></button>
+      </div>
       </div>
     </section>
 
@@ -326,7 +376,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--ink-soft);width:36px}
             </div>
             <p class="hand"><span class="salut">Dear Nadia,</span><span class="task" id="taskText"></span><span class="line">You can use the <span class="toolname" id="toolName"></span>.</span><span class="ask">Does this tool use AI, automation, or both?</span></p>
             <div class="qrow"><p class="question" id="qText">Make your decision</p><div id="rubber" class="rubber" hidden></div></div>
-            <div class="choices" role="group" aria-labelledby="qText">
+            <div class="choices" id="choices" role="group" aria-labelledby="qText">
               <button class="choice t-ai" data-a="AI"><span data-icon="ai"></span>AI<span class="k">Key 1</span></button>
               <button class="choice t-auto" data-a="Automation"><span data-icon="auto"></span>Automation<span class="k">Key 2</span></button>
               <button class="choice t-both" data-a="Both"><span data-icon="both"></span>Both<span class="k">Key 3</span></button>
@@ -353,16 +403,16 @@ td.num{font-variant-numeric:tabular-nums;color:var(--ink-soft);width:36px}
             <p class="msg" id="fMsg"></p>
             <p id="fSub"></p>
           </div>
+          <div class="final-actions">
+            <button class="cta" id="replayBtn"><span data-icon="replay"></span> Play again</button>
+            <button class="ghost" id="reviewBtn"><span data-icon="desk"></span> Review the letters</button>
+          </div>
         </div>
         <div class="tbl-wrap">
           <table>
             <thead><tr><th>#</th><th>Tool</th><th>Your answer</th><th>Correct answer</th><th><span class="sr">Result</span></th></tr></thead>
             <tbody id="sumBody"></tbody>
           </table>
-        </div>
-        <div class="final-actions">
-          <button class="cta" id="replayBtn"><span data-icon="replay"></span> Play again</button>
-          <button class="ghost" id="reviewBtn"><span data-icon="desk"></span> Review the letters</button>
         </div>
       </div>
     </section>
@@ -438,7 +488,6 @@ const nextUnanswered = (from=0) => { for(let k=0;k<N;k++){ const i=(from+k)%N; i
 
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
-  const top=document.querySelector('.frame'); if(top.getBoundingClientRect().top<0) top.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function renderHeader(){
@@ -511,6 +560,7 @@ function fillPaper(i){
     btn.querySelector('.tag')?.remove();
   });
   const rub=$('rubber'), fb=$('feedback');
+  $('choices').hidden = a!==null;
   if(a===null){ rub.hidden=true; fb.hidden=true; $('qText').textContent='Make your decision'; }
   else { showResult(i,false); }
 }
@@ -524,6 +574,7 @@ function showResult(i, fresh){
     if(v===a){ btn.classList.add('picked'); btn.insertAdjacentHTML('beforeend','<span class="tag">Your answer</span>'); }
     if(v===L.answer){ btn.classList.add('right'); if(v!==a) btn.insertAdjacentHTML('beforeend','<span class="tag">Correct</span>'); }
   });
+  $('choices').hidden=true;
   const rub=$('rubber'); rub.hidden=false; rub.className='rubber '+(ok?'ok':'no')+(fresh?' stampin':''); rub.textContent= ok?'Correct':'Not quite';
   const fb=$('feedback'); fb.hidden=false; fb.className='feedback '+(ok?'ok':'no');
   fb.innerHTML=`<div class="avatar" role="img" aria-label="Nadia"></div>
@@ -544,7 +595,7 @@ function choose(ans){
   setTimeout(()=>Sound.stamp(),120);
   setTimeout(()=> ok?Sound.correct():Sound.wrong(), 380);
   showResult(i,true); renderHeader();
-  setTimeout(()=>{ const t=$('fbTitle'); if(t){ t.focus({preventScroll:true}); $('feedback').scrollIntoView({behavior:'smooth',block:'nearest'}); } },250);
+  setTimeout(()=>{ const t=$('fbTitle'); if(t){ t.focus({preventScroll:true});  } },250);
 }
 
 function updateNav(){
@@ -603,6 +654,9 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowLeft'){ goPrev(); }
 });
 renderHeader();
+/* Fixed 1000x640 stage, scaled to fit the window or iframe so nothing scrolls */
+function fit(){ const s=Math.min(window.innerWidth/1000, window.innerHeight/640); document.getElementById('app').style.setProperty('--s', s); }
+window.addEventListener('resize',fit); fit();
 </script>
 
 </body>
