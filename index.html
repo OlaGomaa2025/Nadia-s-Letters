@@ -305,6 +305,82 @@ th{padding:8px 14px}
 td .chip{padding:3px 10px 3px 6px;font-size:12.5px}
 td .chip svg{width:15px;height:15px}
 .res{width:22px;height:22px}
+
+/* ===== Upright stage for phones: 420 x 760, scaled to fit ===== */
+.portrait #app{width:420px;height:760px}
+.portrait .bar{padding:10px 12px;gap:8px}
+.portrait .brand{display:none}
+.portrait .pips{gap:4px;margin-right:auto}
+.portrait .pip{width:23px;height:23px;font-size:11px;border-width:1.5px}
+.portrait .score{font-size:13px}
+.portrait .icon-btn{width:34px;height:34px}
+/* welcome */
+.portrait #sWelcome.on{flex-direction:column}
+.portrait .scene-welcome{width:100%;height:215px;background-position:30% 62%}
+.portrait .scene-welcome .bubble{left:42%;top:7%;max-width:54%;font-size:13px;padding:8px 11px}
+.portrait .scene-welcome .stack{left:62%;top:70%;width:24%}
+.portrait .intro{padding:14px 18px 16px}
+.portrait .eyebrow{font-size:10.5px;margin-bottom:2px}
+.portrait .intro h1{font-size:23px;margin-bottom:6px}
+.portrait .intro p{font-size:13px;margin-bottom:6px;line-height:1.45}
+.portrait .chips{margin:0 0 10px}
+.portrait .chips .chip{font-size:12px}
+.portrait .steps{padding:10px 12px;gap:6px;margin-bottom:12px}
+.portrait .steps li{font-size:12.5px;grid-template-columns:22px 1fr;gap:8px;line-height:1.35}
+.portrait .steps .n{width:22px;height:22px;font-size:11.5px}
+.portrait .intro .cta{align-self:stretch;justify-content:center;font-size:16px;padding:12px 20px}
+/* desk */
+.portrait .scene-desk{height:300px;background-position:34% 40%}
+.portrait .tray{padding:16px 16px 22px}
+.portrait .letters{grid-template-columns:repeat(4,1fr);gap:12px 10px}
+.portrait .env .stamp-mini,.portrait .env .lab{display:none}
+.portrait .env .seal{width:30px;font-size:13px}
+.portrait .env .badge{width:22px;height:22px;right:-6px;top:-6px}
+.portrait .env .badge svg{width:12px;height:12px}
+.portrait .desk-bottom{flex-direction:column;align-items:stretch;gap:12px;padding:14px 16px 16px}
+.portrait .desk-head h2{font-size:18px}
+.portrait .desk-head p{font-size:13px}
+.portrait .desk-foot{justify-content:space-between;gap:10px}
+.portrait .desk-foot .cta{flex:1;justify-content:center}
+/* letter */
+.portrait .letter-screen{padding:12px 12px 12px}
+.portrait .paper{display:block;padding:16px 16px 16px 26px;min-height:0;max-height:100%;overflow:auto}
+.portrait .paper-head{margin-bottom:2px}
+.portrait .hand{font-size:18.5px;line-height:1.5}
+.portrait .qrow{margin:12px 0 8px}
+.portrait .qrow .question{font-size:14.5px}
+.portrait .rubber{font-size:14px;padding:2px 9px}
+.portrait .choices{gap:9px}
+.portrait .choice{padding:11px 14px;font-size:17px}
+.portrait .choice svg{width:24px;height:24px}
+.portrait .choice span.k{display:none}
+.portrait .feedback{padding:12px;gap:10px}
+.portrait .avatar{width:42px;height:42px;background-size:215px auto;background-position:-51px -25px}
+.portrait .fb-title{font-size:17px}
+.portrait .fb-line{font-size:13px}
+.portrait .fb-why{font-size:13.5px;padding:8px 10px}
+.portrait .navrow{gap:8px;margin-top:10px}
+.portrait .navrow .ghost,.portrait .navrow .cta{font-size:13px;padding:9px 12px;white-space:nowrap}
+/* final */
+.portrait .final{padding:14px 14px 14px}
+.portrait .final-top{grid-template-columns:auto 1fr;gap:12px;margin-bottom:10px;justify-items:start;text-align:left}
+.portrait .ring{width:84px;height:84px}
+.portrait .ring .val b{font-size:21px}
+.portrait .ring .val small{font-size:10px}
+.portrait .final .eyebrow{display:none}
+.portrait .final h2{font-size:19px}
+.portrait .final .msg{font-size:15.5px;line-height:1.3}
+.portrait .final p{font-size:12px}
+.portrait .final-actions{grid-column:1 / -1;flex-direction:row;width:100%}
+.portrait .final-actions button{flex:1;justify-content:center;font-size:13.5px;padding:9px 10px}
+.portrait th:first-child,.portrait td.num{display:none}
+.portrait table{font-size:12px}
+.portrait th,.portrait td{padding:5px 7px}
+.portrait th{font-size:9.5px;letter-spacing:.08em}
+.portrait td .chip{font-size:11px;padding:2px 7px 2px 4px;gap:3px}
+.portrait td .chip svg{width:12px;height:12px}
+.portrait .res{width:20px;height:20px}
+.portrait .res svg{width:12px;height:12px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important}
 }
@@ -666,7 +742,13 @@ document.addEventListener('pointerdown',()=>Sound.unlock(),{capture:true});
 document.addEventListener('keydown',()=>Sound.unlock(),{capture:true});
 renderHeader();
 /* Fixed 1000x640 stage, scaled to fit the window or iframe so nothing scrolls */
-function fit(){ const s=Math.min(window.innerWidth/1000, window.innerHeight/640); document.getElementById('app').style.setProperty('--s', s); }
+function fit(){
+  const w=window.innerWidth, h=window.innerHeight;
+  const portrait = w/h < 0.9;            // phones and narrow frames get the upright layout
+  document.documentElement.classList.toggle('portrait', portrait);
+  const W = portrait ? 420 : 1000, H = portrait ? 760 : 640;
+  document.getElementById('app').style.setProperty('--s', Math.min(w/W, h/H));
+}
 window.addEventListener('resize',fit); fit();
 </script>
 
