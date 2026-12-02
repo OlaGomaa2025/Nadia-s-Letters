@@ -124,6 +124,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber-glow
 .env .badge svg{width:16px;height:16px}
 .env.done.ok .badge{display:grid;background:var(--ok)}
 .env.done.no .badge{display:grid;background:var(--no)}
+.env.locked{cursor:not-allowed;filter:saturate(.35) brightness(.78);opacity:.7}
+.env.locked:hover{transform:rotate(var(--tilt,0deg));box-shadow:0 10px 16px -8px rgba(60,25,10,.55)}
+.env.locked .seal{background:radial-gradient(circle at 35% 30%,#d9d4cc,#a8a196);color:#5a5650}
+.pip.locked{opacity:.4;cursor:not-allowed}.pip.locked:hover{transform:none}
 .env.next{animation:nudge 2.2s ease-in-out infinite}
 .env.next::after{content:"";position:absolute;inset:-6px;border-radius:12px;border:3px solid var(--amber-glow);box-shadow:0 0 18px rgba(255,217,138,.8);pointer-events:none}
 @keyframes nudge{0%,100%{transform:rotate(var(--tilt,0deg))}50%{transform:rotate(var(--tilt,0deg)) translateY(-5px)}}
@@ -156,6 +160,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber-glow
 
 .paper{position:relative;width:min(720px,100%);margin:0 auto;background:var(--paper);border-radius:6px;padding:28px clamp(18px,4vw,44px) 26px;box-shadow:0 30px 50px -24px rgba(0,0,0,.65),0 0 0 1px rgba(201,127,22,.15);
   background-image:linear-gradient(90deg,transparent 0 clamp(10px,2.6vw,30px),rgba(194,69,58,.25) clamp(10px,2.6vw,30px) calc(clamp(10px,2.6vw,30px) + 1px),transparent calc(clamp(10px,2.6vw,30px) + 1px));transform-origin:50% 0}
+#paper:focus{outline:none}
 .paper.unfold{animation:unfold .65s cubic-bezier(.25,1.1,.4,1) both}
 @keyframes unfold{0%{opacity:0;transform:perspective(900px) rotateX(-70deg) scaleY(.4) translateY(-40px)}60%{opacity:1}100%{opacity:1;transform:none}}
 .paper-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -258,6 +263,7 @@ html,body{height:100%;overflow:hidden;margin:0}
 .desk-head{padding:0}
 .desk-head h2{font-size:20px}
 .desk-foot{padding:0;flex-wrap:nowrap}
+.desk-foot button{white-space:nowrap}
 .desk-foot .cta{font-size:15px;padding:11px 22px}
 .desk-foot .ghost{padding:9px 16px;font-size:14px}
 /* letter: handwriting left, decision right */
@@ -464,17 +470,17 @@ const Sound = (()=>{
   function noise(t0, dur, freq=2500, q=.8, vol=.22){ const c=ac(); if(!c||!on) return; const len=Math.floor(c.sampleRate*dur), b=c.createBuffer(1,len,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<len;i++){ d[i]=(Math.random()*2-1)*(1-i/len)*(0.6+0.4*Math.sin(i/90)); } const s=c.createBufferSource(); s.buffer=b; const fl=c.createBiquadFilter(); fl.type='bandpass'; fl.frequency.value=freq; fl.Q.value=q; const g=c.createGain(); g.gain.value=vol; s.connect(fl).connect(g).connect(c.destination); s.start(c.currentTime+t0); }
   return {
     get on(){return on}, set on(v){on=v},
-    unlock(){ ac(); },
+    unlock(){ const c=ac(); if(!c) return; try{ const b=c.createBuffer(1,1,22050), src=c.createBufferSource(); src.buffer=b; src.connect(c.destination); src.start(0); }catch(e){} },
     click(){ tone(660,0,.08,'triangle',.12); },
     pick(){ noise(0,.12,4200,1.4,.18); tone(784,.02,.22,'sine',.16); tone(1175,.1,.32,'sine',.13); tone(1568,.18,.45,'sine',.07); },
     whoosh(){ noise(0,.35,900,.6,.25); },
     pop(){ tone(420,0,.12,'sine',.2,160); },
     rustle(){ noise(0,.25,3200,1.2,.25); noise(.18,.3,2200,1,.2); },
-    open(){ [523.25,587.33,659.25,783.99,880,1046.5].forEach((f,i)=>tone(f,i*.07,.5,'sine',.09)); tone(261.63,0,.8,'triangle',.06); },
+    open(d=0){ [523.25,587.33,659.25,783.99,880,1046.5].forEach((f,i)=>tone(f,d+i*.07,.5,'sine',.14)); },
     slide(){ noise(0,.4,1600,.7,.18); tone(300,0,.35,'sine',.05,600); },
     correct(){ tone(523.25,0,.18,'triangle',.18); tone(659.25,.1,.18,'triangle',.18); tone(783.99,.2,.35,'triangle',.2); tone(1046.5,.32,.4,'sine',.1); },
-    wrong(){ tone(330,0,.22,'triangle',.16,300); tone(247,.16,.35,'triangle',.16,220); },
-    stamp(){ noise(0,.09,400,.5,.6); tone(110,0,.12,'sine',.25,60); },
+    wrong(){ tone(523.25,0,.2,'sine',.14); tone(392,.16,.35,'sine',.14); },
+    stamp(){ noise(0,.05,1800,.9,.35); },
     fanfare(){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.12,.3,'triangle',.16)); tone(1318.5,.5,.6,'sine',.12); tone(783.99,.5,.6,'triangle',.12); }
   };
 })();
@@ -486,6 +492,7 @@ const score = () => S.answers.reduce((a,v,i)=>a+(v===LETTERS[i].answer?1:0),0);
 const allDone = () => S.answers.every(v=>v!==null);
 const nextUnanswered = (from=0) => { for(let k=0;k<N;k++){ const i=(from+k)%N; if(S.answers[i]===null) return i; } return -1; };
 
+function canOpen(i){ return S.answers[i]!==null || i===nextUnanswered(); }
 function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
 }
@@ -498,7 +505,8 @@ function renderHeader(){
     if(a!==null) b.classList.add(a===L.answer?'ok':'no');
     if($('sLetter').classList.contains('on') && i===S.cur) b.classList.add('cur');
     b.setAttribute('aria-label', `Letter ${i+1}${a===null?', not opened':(a===L.answer?', correct':', incorrect')}`);
-    b.addEventListener('click',()=>{ Sound.pick(); openLetter(i); });
+    if(!canOpen(i)){ b.disabled=true; b.classList.add('locked'); b.title='Answer the letters in order to unlock this one'; }
+    b.addEventListener('click',()=>{ if(canOpen(i)) openLetter(i); });
     pips.appendChild(b);
   });
   const done=S.answers.filter(v=>v!==null).length;
@@ -514,21 +522,23 @@ function renderDesk(){
     const b=document.createElement('button');
     b.className='env'+(a!==null?' done '+(a===L.answer?'ok':'no'):'')+(i===nxt?' next':'');
     b.style.setProperty('--tilt',tilts[i]+'deg');
-    b.setAttribute('aria-label',`Letter ${i+1}: ${a===null?'unopened':'opened, '+(a===L.answer?'correct':'incorrect')}`);
+    if(!canOpen(i)){ b.classList.add('locked'); b.disabled=true; }
+    b.setAttribute('aria-label',`Letter ${i+1}: ${a===null?(canOpen(i)?'unopened, ready to open':'locked until you answer the letters before it'):'opened, '+(a===L.answer?'correct':'incorrect')}`);
     b.innerHTML=`<div class="vee"></div><div class="flap"></div><div class="stamp-mini"></div><div class="lab">To: Nadia</div><div class="seal">${i+1}</div><div class="badge">${a===L.answer?IC.check:IC.cross}</div>`;
-    b.addEventListener('click',()=>{ Sound.pick(); openLetter(i); });
+    b.addEventListener('click',()=>{ if(canOpen(i)) openLetter(i); });
     wrap.appendChild(b);
   });
   const done=S.answers.filter(v=>v!==null).length;
   const go=$('deskGo');
   if(allDone()){ $('deskMsg').textContent='All eight letters are sorted. Open any letter to review it, or see your results.'; go.innerHTML='See my results '+IC.arrow; }
-  else { $('deskMsg').textContent= done===0 ? 'Eight unopened letters. Choose one to open it, or start with the highlighted letter.' : `${done} of ${N} letters sorted. ${N-done} still to open.`; go.innerHTML='Open next letter '+IC.arrow; }
+  else { $('deskMsg').textContent= done===0 ? 'Open the highlighted letter. Answer it to unlock the next one.' : `${done} of ${N} letters sorted. ${N-done} still to open.`; go.innerHTML='Open next letter '+IC.arrow; }
   renderHeader();
 }
 
 function goDesk(){ S.token++; show('sDesk'); renderDesk(); }
 
 function openLetter(i){
+  if(!canOpen(i)) return;
   S.cur=i; const tk=++S.token; const L=LETTERS[i]; const answered=S.answers[i]!==null;
   show('sLetter');
   fillPaper(i);
@@ -540,10 +550,10 @@ function openLetter(i){
     Sound.open(); return;
   }
   // full opening sequence
+  Sound.open(0.6);
   paper.hidden=true; anim.hidden=false; anim.className='anim'; void anim.offsetWidth; anim.classList.add('play');
   $('animSeal').textContent=i+1;
   const at=(ms,fn)=>setTimeout(()=>{ if(tk===S.token) fn(); },ms);
-  at(1450,()=>Sound.open());
   at(2150,()=>anim.classList.add('out'));
   at(2500,()=>revealPaper());
   anim.onclick=()=>{ if(tk===S.token && !anim.hidden){ S.token++; revealPaper(); } };
@@ -594,26 +604,25 @@ function choose(ans){
   Sound.click();
   setTimeout(()=>Sound.stamp(),120);
   setTimeout(()=> ok?Sound.correct():Sound.wrong(), 380);
-  showResult(i,true); renderHeader();
+  showResult(i,true); renderHeader(); updateNav();
   setTimeout(()=>{ const t=$('fbTitle'); if(t){ t.focus({preventScroll:true});  } },250);
 }
 
 function updateNav(){
-  const i=S.cur, nb=$('nextBtn');
+  const i=S.cur, nb=$('nextBtn'), answered=S.answers[i]!==null;
   $('prevBtn').disabled = i===0;
-  nb.disabled=false;
-  if(allDone() && (i===N-1 || S.justFinished===i)){ nb.innerHTML='See my results '+IC.arrow; nb.dataset.mode='final'; }
-  else if(i===N-1){ const n=nextUnanswered(); nb.innerHTML='Next unopened letter '+IC.arrow; nb.dataset.mode='remaining'; nb.disabled = (n===i); }
+  if(i===N-1 || (allDone() && S.justFinished===i)){ nb.innerHTML='See my results '+IC.arrow; nb.dataset.mode='final'; }
   else { nb.innerHTML='Next letter '+IC.arrow; nb.dataset.mode='next'; }
+  nb.disabled = !answered || (nb.dataset.mode==='final' && !allDone());
+  nb.title = answered ? '' : 'Choose AI, Automation or Both first';
 }
 function goNext(){
-  Sound.pick();
+  if($('nextBtn').disabled) return;
   const m=$('nextBtn').dataset.mode;
   if(m==='final') return goFinal();
-  if(m==='remaining'){ const n=nextUnanswered(); return n===-1?goFinal():openLetter(n); }
   openLetter(Math.min(S.cur+1,N-1));
 }
-function goPrev(){ if(S.cur>0){ Sound.pick(); openLetter(S.cur-1); } }
+function goPrev(){ if(S.cur>0){ openLetter(S.cur-1); } }
 
 function goFinal(){
   if(!allDone()){ const n=nextUnanswered(); if(n>-1) return openLetter(n); }
@@ -638,9 +647,9 @@ $('soundBtn').addEventListener('click',()=>{ Sound.on=!Sound.on; paintSound(); S
 paintSound();
 
 /* Wiring */
-$('startBtn').addEventListener('click',()=>{ Sound.unlock(); Sound.whoosh(); goDesk(); });
+$('startBtn').addEventListener('click',()=>{ Sound.unlock(); goDesk(); });
 $('deskBack').addEventListener('click',()=>{ Sound.click(); show('sWelcome'); renderHeader(); });
-$('deskGo').addEventListener('click',()=>{ if(!allDone()) Sound.pick(); else Sound.click(); if(allDone()) goFinal(); else openLetter(nextUnanswered()); });
+$('deskGo').addEventListener('click',()=>{ if(allDone()) Sound.click(); if(allDone()) goFinal(); else openLetter(nextUnanswered()); });
 $('prevBtn').addEventListener('click',goPrev);
 $('nextBtn').addEventListener('click',goNext);
 $('toDesk').addEventListener('click',()=>{ Sound.click(); goDesk(); });
@@ -653,6 +662,8 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight' && document.activeElement.tagName!=='INPUT'){ goNext(); }
   else if(e.key==='ArrowLeft'){ goPrev(); }
 });
+document.addEventListener('pointerdown',()=>Sound.unlock(),{capture:true});
+document.addEventListener('keydown',()=>Sound.unlock(),{capture:true});
 renderHeader();
 /* Fixed 1000x640 stage, scaled to fit the window or iframe so nothing scrolls */
 function fit(){ const s=Math.min(window.innerWidth/1000, window.innerHeight/640); document.getElementById('app').style.setProperty('--s', s); }
